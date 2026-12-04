@@ -1,0 +1,2 @@
+# Optional offline wake phrase detection. Not needed with --voice --auto-arm.
+vosk>=0.3.45,<0.4

@@ -1,0 +1,7 @@
+# Stage 6 report-generation hotfix
+
+The old generic `evidence_or_response: invalid_value` hid both invalid transcript citations and truncated completion responses. Report generation now asks the model for segment IDs only. The backend copies the original segment text into the evidence object and retains the existing strict evidence validator. Unknown IDs and any fabricated quotations supplied by the model are still rejected. This checks source integrity, not whether each model claim logically follows from the source.
+
+A response explicitly terminated by the provider's completion limit now triggers a bounded split of the transcript batch (up to two levels), rather than retrying the identical oversized response. The existing token budget and checkpoint logic are retained. Split batches are merged chronologically, not globally reconciled; review cross-batch decisions. A single oversized segment, further truncation, quota exhaustion or invalid content can still fail. Existing completed outer batches are checkpointed; partial work inside a failed split is not checkpointed. The per-batch memory query limit remains ten.
+
+Stop both processes and replace source files only. Preserve .env, .venv, data and models. Run `python -m pytest -q` (81 tests), restart the backend, then select the existing failed session and click Retry analysis. The simulator is not required for reanalysis. This is a Stage 6 hotfix, not a new feature stage. The health version remains 0.6.0. Live provider verification is required.
